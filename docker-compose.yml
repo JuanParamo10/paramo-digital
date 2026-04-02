@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: paramo_web
+    ports:
+      - "8080:80"
+    volumes:
+      # Modificación IMPORTANTE: Forzamos el uso de permisos rw para lectura y escritura 
+      - ./src:/var/www/html:rw
+    depends_on:
+      - db
+    networks:
+      - paramo_network
+    environment:
+      # Activar errores directos por si se requiere
+      - DISPLAY_ERRORS=On
+
+  db:
+    image: mysql:8.0
+    container_name: paramo_db
+    platform: linux/arm64/v8 
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: paramo_digital
+      MYSQL_USER: paramo_user
+      MYSQL_PASSWORD: secretpassword
+    ports:
+      - "3311:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - paramo_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: paramo_pma
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    networks:
+      - paramo_network
+
+networks:
+  paramo_network:
+
+volumes:
+  db_data:
